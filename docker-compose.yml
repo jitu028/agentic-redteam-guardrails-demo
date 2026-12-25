@@ -1,0 +1,19 @@
+services:
+  agent-gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  redteam-verifier:
+    build: .
+    depends_on:
+      agent-gateway:
+        condition: service_healthy
+    environment:
+      - GATEWAY_URL=http://agent-gateway:8080
+    command: ["python3", "redteam/run_probes.py"]
